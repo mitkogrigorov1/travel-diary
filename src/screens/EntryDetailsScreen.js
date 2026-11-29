@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
-import { View, Text, Image, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, ActivityIndicator, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getEntryById } from '../services/entriesService';
+import { getEntryById, deleteEntry } from '../services/entriesService';
 
 export default function EntryDetailsScreen({ route, navigation }) {
   const { id } = route.params;
   const [entry, setEntry] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
 
   useFocusEffect(
@@ -30,6 +31,26 @@ export default function EntryDetailsScreen({ route, navigation }) {
     }, [id, navigation])
   );
 
+  const confirmDelete = () => {
+    Alert.alert('Delete trip', 'This cannot be undone. Are you sure?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            setDeleting(true);
+            await deleteEntry(id);
+            navigation.goBack();
+          } catch (e) {
+            setDeleting(false);
+            Alert.alert('Error', e.message || 'Could not delete entry');
+          }
+        },
+      },
+    ]);
+  };
+
   if (loading) {
     return <View style={styles.center}><ActivityIndicator size="large" color="#2f80ed" /></View>;
   }
@@ -45,6 +66,23 @@ export default function EntryDetailsScreen({ route, navigation }) {
       <Text style={styles.meta}>📍 {entry.place || 'No place'}</Text>
       <Text style={styles.meta}>📅 {entry.trip_date}</Text>
       <Text style={styles.description}>{entry.description || 'No description.'}</Text>
+
+      <View style={styles.actions}>
+        <TouchableOpacity
+          style={[styles.btn, styles.edit]}
+          onPress={() => navigation.navigate('EntryForm', { id })}
+        >
+          <Text style={styles.btnText}>✏️ Edit</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.btn, styles.delete, deleting && styles.disabled]}
+          onPress={confirmDelete}
+          disabled={deleting}
+        >
+          {deleting ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>🗑 Delete</Text>}
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
@@ -58,4 +96,10 @@ const styles = StyleSheet.create({
   meta: { fontSize: 15, color: '#555', marginBottom: 4 },
   description: { fontSize: 16, lineHeight: 24, marginTop: 16, color: '#333' },
   error: { color: '#d9534f', fontSize: 16, textAlign: 'center' },
+  actions: { flexDirection: 'row', gap: 12, marginTop: 32 },
+  btn: { flex: 1, padding: 14, borderRadius: 8, alignItems: 'center' },
+  edit: { backgroundColor: '#2f80ed' },
+  delete: { backgroundColor: '#d9534f' },
+  disabled: { opacity: 0.6 },
+  btnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });
