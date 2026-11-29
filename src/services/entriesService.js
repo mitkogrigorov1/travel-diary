@@ -18,3 +18,29 @@ export async function getEntryById(id) {
   if (error) throw error;
   return data;
 }
+
+export async function createEntry(entry) {
+  const { data, error } = await supabase
+    .from('entries')
+    .insert(entry)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateEntry(id, changes) {
+  const { data, error } = await supabase
+    .from('entries')
+    .update(changes)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteEntry(id) {
+  const { error } = await supabase.from('entries').delete().eq('id', id);
+  if (error) throw error;
+}
