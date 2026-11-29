@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import PlaceholderScreen from '../screens/PlaceholderScreen';
 import EntriesListScreen from '../screens/EntriesListScreen';
 import EntryDetailsScreen from '../screens/EntryDetailsScreen';
+import EntryFormScreen from '../screens/EntryFormScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -10,7 +10,7 @@ export default function EntriesStack() {
     <Stack.Navigator>
       <Stack.Screen name="EntriesList" component={EntriesListScreen} options={{ title: 'My Trips' }} />
       <Stack.Screen name="EntryDetails" component={EntryDetailsScreen} options={{ title: 'Details' }} />
-      <Stack.Screen name="EntryForm" component={PlaceholderScreen} options={{ title: 'Entry' }} />
+      <Stack.Screen name="EntryForm" component={EntryFormScreen} options={{ title: 'Trip' }} />
     </Stack.Navigator>
   );
 }
