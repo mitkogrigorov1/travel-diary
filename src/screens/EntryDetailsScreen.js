@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { View, Text, Image, ScrollView, ActivityIndicator, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, ActivityIndicator, TouchableOpacity, Alert, StyleSheet, Linking } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { getEntryById, deleteEntry } from '../services/entriesService';
 
@@ -65,6 +65,19 @@ export default function EntryDetailsScreen({ route, navigation }) {
       <Text style={styles.title}>{entry.is_favorite ? '⭐ ' : ''}{entry.title}</Text>
       <Text style={styles.meta}>📍 {entry.place || 'No place'}</Text>
       <Text style={styles.meta}>📅 {entry.trip_date}</Text>
+      {entry.latitude != null && (
+        <TouchableOpacity
+          onPress={() =>
+            Linking.openURL(
+              `https://www.google.com/maps/search/?api=1&query=${entry.latitude},${entry.longitude}`
+            )
+          }
+        >
+          <Text style={styles.mapLink}>
+            🗺 {entry.latitude.toFixed(4)}, {entry.longitude.toFixed(4)} · Open in Maps
+          </Text>
+        </TouchableOpacity>
+      )}
       <Text style={styles.description}>{entry.description || 'No description.'}</Text>
 
       <View style={styles.actions}>
@@ -102,4 +115,5 @@ const styles = StyleSheet.create({
   delete: { backgroundColor: '#d9534f' },
   disabled: { opacity: 0.6 },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  mapLink: { fontSize: 15, color: '#2f80ed', marginTop: 4 },
 });
