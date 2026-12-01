@@ -19,6 +19,23 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      ["expo-image-picker", {
+        "photosPermission": "Allow Travel Diary to access your photos.",
+        "cameraPermission": "Allow Travel Diary to use your camera."
+      }],
+      ["expo-location", {
+        "locationWhenInUsePermission": "Allow Travel Diary to use your location for trip entries."
+      }],
+      [
+        "expo-file-system",
+        {
+          "supportsOpeningDocumentsInPlace": true,
+          "enableFileSharing": true
+        }
+      ]
+
+    ] 
   }
 }
