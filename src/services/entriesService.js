@@ -63,3 +63,15 @@ export async function uploadPhoto(uri, userId) {
   const { data } = supabase.storage.from('photos').getPublicUrl(path);
   return data.publicUrl;
 }
+
+export async function getStats() {
+  const entries = await getEntries();
+  const places = new Set(entries.map((e) => e.place).filter(Boolean));
+  return {
+    total: entries.length,
+    favorites: entries.filter((e) => e.is_favorite).length,
+    places: places.size,
+    withPhotos: entries.filter((e) => e.image_url).length,
+    latest: entries[0] ?? null, 
+  };
+}
